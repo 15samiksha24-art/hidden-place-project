@@ -1,0 +1,65 @@
+// ═══════════════════════════════════════════════════════════════
+//  LanguageSwitcher.jsx
+//  Drop this anywhere in your navbar — done!
+// ═══════════════════════════════════════════════════════════════
+
+import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from './i18nContext';
+import './LanguageSwitcher.css';
+
+export default function LanguageSwitcher() {
+  const { lang, setLang, loading, supportedLanguages } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const dropRef = useRef(null);
+
+  // Close on outside click
+  useEffect(() => {
+    const handler = (e) => {
+      if (dropRef.current && !dropRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const current = supportedLanguages[lang];
+
+  return (
+    <div className="lang-switcher" ref={dropRef}>
+      <button
+        className={`lang-btn ${open ? 'lang-btn-open' : ''}`}
+        onClick={() => setOpen(o => !o)}
+        title="Change Language"
+        disabled={loading}
+      >
+        <span className="lang-flag">{current?.flag}</span>
+        <span className="lang-native">{current?.nativeLabel}</span>
+        {loading
+          ? <span className="lang-spinner" />
+          : <span className={`lang-arrow ${open ? 'lang-arrow-up' : ''}`}>▾</span>
+        }
+      </button>
+
+      {open && (
+        <div className="lang-dropdown">
+          <div className="lang-dropdown-header">🌐 Choose Language</div>
+          {Object.entries(supportedLanguages).map(([code, info]) => (
+            <button
+              key={code}
+              className={`lang-option ${lang === code ? 'lang-option-active' : ''}`}
+              onClick={() => { setLang(code); setOpen(false); }}
+            >
+              <span className="lang-flag">{info.flag}</span>
+              <div className="lang-labels">
+                <span className="lang-native-label">{info.nativeLabel}</span>
+                <span className="lang-en-label">{info.label}</span>
+              </div>
+              {lang === code && <span className="lang-check">✓</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
